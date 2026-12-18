@@ -5,9 +5,15 @@
   class MovieRepository {
     private $apiURL = 'https://ghibliapi.dev/films?limit=200';
 
+    // Returns null when the API is unreachable or sends something unexpected
     public function fetchMovies() {
-      $json = file_get_contents($this->apiURL);
-      $data = json_decode($json, true);
+      $context = stream_context_create(['http' => ['timeout' => 10]]);
+      $json = @file_get_contents($this->apiURL, false, $context);
+      $data = $json === false ? null : json_decode($json, true);
+      if (!is_array($data)) {
+        return null;
+      }
+
       $movies = [];
 
       foreach ($data as $movieData) {
@@ -32,13 +38,13 @@
       });
     }
 
-    public function filterMoviesByRunTime($movies, $runtime) {
+    public function filterMoviesByRuntime($movies, $runtime) {
       if (empty($runtime)) {
         return $movies;
       }
 
       $operator = substr($runtime, 0, 1);
-      $value = substr($runtime, 1);
+      $value = trim(substr($runtime, 1));
 
       if(!in_array($operator, ['<', '>']) || !is_numeric($value)) {
         return $movies;

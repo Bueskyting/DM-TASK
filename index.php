@@ -6,8 +6,9 @@
   require 'movieRepository.php';
   require 'movieController.php';
 
-  $title = isset($_GET['title']) ? $_GET['title'] : '';
-  $runtime = isset($_GET['runtime']) ? $_GET['runtime'] : '';
+  // Ignore anything that isn't plain text (e.g. ?title[]=x)
+  $title = is_string($_GET['title'] ?? null) ? trim($_GET['title']) : '';
+  $runtime = is_string($_GET['runtime'] ?? null) ? trim($_GET['runtime']) : '';
 
 ?>
 
@@ -17,7 +18,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dominari Task</title>
-  <link rel="shortcut icon" href="/assets/favico.png" type="image/x-icon">
+  <link rel="shortcut icon" href="assets/favico.png" type="image/png">
   <link 
     rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css"
@@ -25,7 +26,7 @@
     crossorigin="anonymous"
     referrerpolicy="no-referrer"
   />
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -41,9 +42,11 @@
 
       $movieRepository = new MovieRepository();
       $movieController = new MovieController($movieRepository);
-      $movies = $movieController->handleRequest();
+      $movies = $movieController->handleRequest($title, $runtime);
 
-      echo renderMovieList($movies);
+      echo $movies === null
+        ? '<p>Could not load the movies right now. Please try again later.</p>'
+        : renderMovieList($movies);
 
     ?>
   

@@ -9,11 +9,13 @@
       $this->movieRepository = $movieRepository;
     }
 
-    public function handleRequest() {
-      $title = isset($_GET['title']) ? $_GET['title'] : '';
-      $runtime = isset($_GET['runtime']) ? $_GET['runtime'] : '';
-
+    // Returns the filtered movies, or null if they could not be loaded
+    public function handleRequest($title, $runtime) {
       $movies = $this->movieRepository->fetchMovies();
+      if ($movies === null) {
+        return null;
+      }
+
       $movies = $this->movieRepository->filterMoviesByTitle($movies, $title);
       $movies = $this->movieRepository->filterMoviesByRuntime($movies, $runtime);
 
